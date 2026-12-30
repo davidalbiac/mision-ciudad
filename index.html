@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misión Ciudad: Salud y Transporte</title>
+  <!--
+    Actividad autocontenida para ELE (nivel MCER A1 · ESO 12–16 años).
+    Sin dependencias externas: HTML5 semántico, CSS3 moderno y JavaScript vanilla.
+    Todas las ilustraciones son SVG inline con descripción accesible.
+  -->
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO Y PALETA DE ALTO CONTRASTE (WCAG AA / AAA)
+       ===================================================================== */
+    :root {
+      --bg-page: #f0f4f8;         /* Fondo gris azulado suave solicitado */
+      --bg-card: #ffffff;         /* Tarjeta central limpia */
+      --bg-subtle: #f8fafc;       /* Fondo suave para bloques secundarios */
+      --bg-chip: #e6f0f8;         /* Fondo suave para vocabulario clave */
+      --border-soft: #cbd5e1;     /* Borde neutro legible */
+      --border-chip: #b3cde3;     /* Borde para etiquetas de vocabulario */
+
+      --primary: #134e6f;         /* Azul petróleo profundo (contraste > 8.6:1 en blanco) */
+      --primary-hover: #0d3b55;   /* Estado hover del botón principal */
+      --accent: #1d6f96;          /* Acento secundario para barras e iconos */
+      --focus-ring: #1d4ed8;      /* Anillo visible para navegación con teclado */
+
+      --text-main: #1e293b;       /* Texto principal muy legible (contraste > 14:1) */
+      --text-muted: #475569;      /* Texto secundario (contraste > 7.4:1) */
+
+      /* Colores semánticos de feedback (siempre acompañados de icono y texto) */
+      --ok-bg: #ecfdf5;
+      --ok-border: #15803d;
+      --ok-text: #14532d;
+
+      --err-bg: #fef2f2;
+      --err-border: #b91c1c;
+      --err-text: #7f1d1d;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #b45309;
+      --warn-text: #78350f;
+
+      --radius-card: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 18px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus {
+      top: 16px;
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .tarjeta {
+      background: var(--bg-card);
+      border: 1px solid #dbe4ee;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 32px 28px;
+      transition: opacity 0.2s ease;
+    }
+
+    .pantalla {
+      display: none;
+    }
+    .pantalla.activa {
+      display: block;
+      animation: aparecer 0.25s ease-out;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       CABECERA Y TIPOGRAFÍA GENERAL
+       ===================================================================== */
+    .etiqueta-nivel {
+      display: inline-block;
+      background: var(--bg-chip);
+      color: var(--primary);
+      border: 1px solid var(--border-chip);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 1.65rem;
+      line-height: 1.25;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.32rem;
+      line-height: 1.3;
+      color: var(--primary);
+    }
+
+    h2:focus {
+      outline: none;
+    }
+    h2:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    /* =====================================================================
+       PANTALLA 1 — MISIÓN LISTA
+       ===================================================================== */
+    .inicio-centro {
+      text-align: center;
+    }
+
+    .icono-guia {
+      width: 120px;
+      height: 120px;
+      margin: 6px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-chip);
+      border: 2px solid var(--border-chip);
+      border-radius: 26px;
+      padding: 12px;
+    }
+
+    .icono-guia svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .consigna-inicio {
+      margin: 0 auto 22px;
+      max-width: 520px;
+      font-size: 1.06rem;
+      color: var(--text-main);
+    }
+
+    .lista-vocab-portada {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 0 26px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chip-vocab {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      color: var(--primary);
+      border: 1.5px solid var(--border-chip);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       PANTALLA 2 — ESCENA EN CURSO
+       ===================================================================== */
+    .barra-superior {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .contador-escena {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .insignia-puntos {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1.5px solid #86efac;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .progreso-pista {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progreso-relleno {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .escena-etiqueta {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .marco-ilustracion {
+      background: var(--bg-subtle);
+      border: 1.5px solid #dbe4ee;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 14px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .marco-ilustracion svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+    }
+
+    .apoyo-vocab {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border-top: 1px dashed var(--border-soft);
+      padding-top: 10px;
+    }
+
+    .apoyo-vocab-titulo {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bloque-situacion {
+      margin: 0 0 18px 0;
+      background: #f4f8fc;
+      border-left: 5px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .texto-situacion {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .acciones-situacion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-audio {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 14px;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--border-chip);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-audio:hover {
+      background: var(--bg-chip);
+      border-color: var(--primary);
+    }
+
+    .btn-audio-sm {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-pista {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 14px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1.5px solid #fcd34d;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-pista:hover:not(:disabled) {
+      background: #fef3c7;
+      border-color: var(--warn-border);
+    }
+
+    .btn-pista:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .pista-caja {
+      display: none;
+      width: 100%;
+      margin-top: 2px;
+      padding: 10px 14px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      color: var(--warn-text);
+      font-size: 0.92rem;
+    }
+
+    .pista-caja.visible {
+      display: block;
+    }
+
+    .grupo-opciones {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .legend-opciones {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding: 0;
+    }
+
+    .lista-opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opcion-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .opcion-card:hover:not(.bloqueada) {
+      background: #f0f6fc;
+      border-color: var(--accent);
+    }
+
+    .opcion-radio {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .opcion-radio:focus-visible + .opcion-card {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .opcion-radio:checked + .opcion-card {
+      background: #e8f2fa;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .opcion-radio:checked + .opcion-card .opcion-letra {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .opcion-letra {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #f8fafc;
+    }
+
+    .opcion-texto {
+      flex: 1;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .opcion-estado {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .opcion-card.bloqueada {
+      cursor: default;
+    }
+
+    .opcion-card.estado-correcta {
+      background: var(--ok-bg) !important;
+      border-color: var(--ok-border) !important;
+      box-shadow: none !important;
+    }
+    .opcion-card.estado-correcta .opcion-letra {
+      background: var(--ok-border) !important;
+      border-color: var(--ok-border) !important;
+      color: #ffffff !important;
+    }
+    .opcion-card.estado-correcta .opcion-estado {
+      display: inline-block;
+      background: #dcfce7;
+      color: var(--ok-text);
+    }
+
+    .opcion-card.estado-incorrecta {
+      background: var(--err-bg) !important;
+      border-color: var(--err-border) !important;
+      box-shadow: none !important;
+    }
+    .opcion-card.estado-incorrecta .opcion-letra {
+      background: var(--err-border) !important;
+      border-color: var(--err-border) !important;
+      color: #ffffff !important;
+    }
+    .opcion-card.estado-incorrecta .opcion-estado {
+      display: inline-block;
+      background: #fee2e2;
+      color: var(--err-text);
+    }
+
+    .feedback-caja {
+      display: none;
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      font-size: 0.96rem;
+    }
+
+    .feedback-caja.visible {
+      display: block;
+    }
+
+    .feedback-caja.tipo-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-caja.tipo-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-caja.tipo-aviso {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .feedback-titulo {
+      margin: 0 0 4px 0;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .feedback-detalle {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    /* =====================================================================
+       BOTONES DE ACCIÓN PRINCIPALES Y SECUNDARIOS
+       ===================================================================== */
+    .acciones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primario {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primario:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secundario {
+      background: #edf2f7;
+      color: var(--primary);
+      border-color: #cbd5e1;
+    }
+
+    .btn-secundario:hover {
+      background: #e2e8f0;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       PANTALLA 3 — REPASO EXPRÉS
+       ===================================================================== */
+    .resumen-cabecera {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .icono-logro {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+    }
+
+    .marcador-final {
+      background: var(--bg-chip);
+      border: 2px solid var(--border-chip);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      margin: 16px 0 22px;
+    }
+
+    .marcador-numero {
+      display: block;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .marcador-texto {
+      margin: 6px 0 0 0;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .bloque-repaso-titulo {
+      margin: 18px 0 10px 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .lista-repaso {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-repaso {
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #bbf7d0;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-repaso-contenido {
+      flex: 1 1 220px;
+    }
+
+    .item-repaso.repaso-suave {
+      border-color: var(--border-chip);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .item-repaso-frase {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .item-repaso-uso {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .item-repaso:not(.repaso-suave) .item-repaso-uso {
+      color: #166534;
+    }
+
+    .pie-app {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .estado-copia {
+      min-height: 1.4em;
+      margin: 4px 0 0 0;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ok-text);
+    }
+
+    .estado-copia.es-error {
+      color: var(--err-text);
+    }
+
+    @media (max-width: 520px) {
+      html {
+        font-size: 16.5px;
+      }
+      body {
+        padding: 14px 10px;
+        justify-content: flex-start;
+      }
+      .tarjeta {
+        padding: 22px 18px;
+        border-radius: 16px;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+      .opcion-card {
+        padding: 12px 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .opcion-estado {
+        margin-left: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pantalla.activa {
+        animation: none;
+      }
+      .progreso-relleno, .opcion-card, .btn, .btn-audio, .btn-pista {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#contenido-principal" class="skip-link">Ir al contenido principal</a>
+
+  <main id="contenido-principal" class="app-shell">
+
+    <!-- PANTALLA 1 — MISIÓN LISTA -->
+    <section id="pantalla-inicio" class="tarjeta pantalla activa inicio-centro" aria-labelledby="titulo-inicio">
+      <span class="etiqueta-nivel">ELE · Nivel A1 · Lectura y vocabulario</span>
+      <h1 id="titulo-inicio">Misión Ciudad: Salud y Transporte</h1>
+
+      <div class="icono-guia">
+        <svg viewBox="0 0 96 96" role="img" aria-labelledby="titulo-svg-guia" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <title id="titulo-svg-guia">Ilustración de guía urbana con mapa, cruz de salud y autobús</title>
+          <rect x="10" y="14" width="76" height="68" rx="14" fill="#ffffff" stroke="#134e6f" stroke-width="4"/>
+          <path d="M10 38 H86" stroke="#b3cde3" stroke-width="3" stroke-dasharray="6 4"/>
+          <path d="M44 14 V82" stroke="#b3cde3" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="27" cy="27" r="9" fill="#ecfdf5" stroke="#15803d" stroke-width="2.5"/>
+          <path d="M27 22 V32 M22 27 H32" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+          <rect x="52" y="47" width="26" height="20" rx="5" fill="#e6f0f8" stroke="#134e6f" stroke-width="2.8"/>
+          <rect x="56" y="51" width="18" height="7" rx="2" fill="#134e6f"/>
+          <circle cx="58" cy="70" r="3" fill="#134e6f"/>
+          <circle cx="72" cy="70" r="3" fill="#134e6f"/>
+          <path d="M27 52 C21 52 17 56.2 17 61.5 C17 68.5 27 76 27 76 C27 76 37 68.5 37 61.5 C37 56.2 33 52 27 52 Z" fill="#1d6f96"/>
+          <circle cx="27" cy="61" r="3.5" fill="#ffffff"/>
+        </svg>
+      </div>
+
+      <p class="consigna-inicio">
+        Lee cada situación cotidiana en la ciudad y elige la frase correcta para comunicarte sin bloquearte.
+      </p>
+
+      <ul class="lista-vocab-portada" aria-label="Vocabulario principal de la actividad">
+        <li class="chip-vocab">el agua</li>
+        <li class="chip-vocab">el autobús</li>
+        <li class="chip-vocab">el metro</li>
+        <li class="chip-vocab">el centro de salud</li>
+        <li class="chip-vocab">la farmacia</li>
+        <li class="chip-vocab">¿cuánto cuesta?</li>
+        <li class="chip-vocab">¿dónde está…?</li>
+        <li class="chip-vocab">necesito ayuda</li>
+      </ul>
+
+      <div class="acciones">
+        <button type="button" id="btn-empezar" class="btn btn-primario">Empezar →</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2 — ESCENA EN CURSO -->
+    <section id="pantalla-escena" class="tarjeta pantalla" aria-labelledby="titulo-escena">
+      <div class="barra-superior">
+        <span id="contador-escena" class="contador-escena">Escena 1 de 6</span>
+        <span id="insignia-puntos" class="insignia-puntos" aria-live="polite">
+          <span aria-hidden="true">★</span> Aciertos: <span id="num-aciertos">0</span> / <span id="num-total">6</span>
+        </span>
+      </div>
+
+      <div id="progreso-pista" class="progreso-pista" role="progressbar" aria-label="Progreso de la misión" aria-valuemin="0" aria-valuemax="6" aria-valuenow="1">
+        <div id="progreso-relleno" class="progreso-relleno"></div>
+      </div>
+
+      <span id="escena-etiqueta" class="escena-etiqueta">Situación cotidiana</span>
+      <h2 id="titulo-escena" tabindex="-1">Título de la escena</h2>
+
+      <div class="marco-ilustracion">
+        <div id="ilustracion-slot" style="width:100%; display:flex; justify-content:center;"></div>
+        <div id="vocab-slot" class="apoyo-vocab" aria-label="Vocabulario clave de esta escena"></div>
+      </div>
+
+      <div class="bloque-situacion">
+        <p id="texto-situacion" class="texto-situacion"></p>
+        <div class="acciones-situacion">
+          <button type="button" id="btn-audio-situacion" class="btn-audio" aria-label="Escuchar la situación en voz alta">
+            <span aria-hidden="true">🔊</span> Escuchar
+          </button>
+          <button type="button" id="btn-pista" class="btn-pista" aria-expanded="false" aria-controls="pista-caja">
+            <span aria-hidden="true">💡</span> Ver pista
+          </button>
+        </div>
+        <div id="pista-caja" class="pista-caja" role="status" aria-live="polite"></div>
+      </div>
+
+      <fieldset class="grupo-opciones">
+        <legend class="legend-opciones">Selecciona una opción de respuesta:</legend>
+        <div id="lista-opciones" class="lista-opciones"></div>
+      </fieldset>
+
+      <div id="feedback-caja" class="feedback-caja" role="status" aria-live="polite">
+        <p id="feedback-titulo" class="feedback-titulo"></p>
+        <p id="feedback-detalle" class="feedback-detalle"></p>
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="btn-comprobar" class="btn btn-primario">Comprobar respuesta</button>
+        <button type="button" id="btn-siguiente" class="btn btn-primario oculto">Siguiente escena →</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3 — REPASO EXPRÉS -->
+    <section id="pantalla-resumen" class="tarjeta pantalla" aria-labelledby="titulo-resumen">
+      <div class="resumen-cabecera">
+        <div class="icono-logro">
+          <svg viewBox="0 0 80 80" role="img" aria-labelledby="titulo-svg-logro" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <title id="titulo-svg-logro">Insignia de misión completada</title>
+            <circle cx="40" cy="40" r="34" fill="#ecfdf5" stroke="#15803d" stroke-width="4"/>
+            <path d="M25 41 L35 51 L56 30" stroke="#15803d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="etiqueta-nivel">Misión completada</span>
+        <h2 id="titulo-resumen" tabindex="-1">Repaso exprés</h2>
+      </div>
+
+      <div class="marcador-final" aria-live="polite">
+        <span id="marcador-numero" class="marcador-numero">0 / 6</span>
+        <p id="marcador-texto" class="marcador-texto"></p>
+      </div>
+
+      <h3 class="bloque-repaso-titulo">Expresiones acertadas en esta ronda</h3>
+      <ul id="lista-acertadas" class="lista-repaso"></ul>
+
+      <div id="bloque-refuerzo" class="oculto">
+        <h3 class="bloque-repaso-titulo">Para tener a mano y repasar</h3>
+        <ul id="lista-repaso-extra" class="lista-repaso"></ul>
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="btn-copiar-frases" class="btn btn-secundario">📋 Copiar frases clave</button>
+        <p id="estado-copia" class="estado-copia" role="status" aria-live="polite"></p>
+        <button type="button" id="btn-nueva-ronda" class="btn btn-primario">Nueva ronda ↻</button>
+        <button type="button" id="btn-volver-inicio" class="btn btn-secundario">Volver a la portada</button>
+      </div>
+    </section>
+
+    <footer class="pie-app">
+      Misión Ciudad · Práctica sin penalización · Teclado: Tab, flechas, teclas 1–3 y Enter.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const soportaAudio = typeof window !== 'undefined'
+        && 'speechSynthesis' in window
+        && typeof window.SpeechSynthesisUtterance === 'function';
+
+      /* ===================================================================
+         BANCO DE 6 MICROSITUACIONES COTIDIANAS (NIVEL MCER A1)
+         =================================================================== */
+      const ESCENAS_BASE = [
+        {
+          id: 'tienda-agua',
+          etiqueta: 'En la tienda',
+          titulo: 'Comprar agua sin precio visible',
+          vocabulario: ['el agua', '¿cuánto cuesta?'],
+          situacion: 'Después de educación física tienes mucha sed. Ves el agua en la nevera de la tienda, pero no tiene etiqueta de precio. ¿Qué preguntas al dependiente?',
+          pista: 'Cuando quieres saber el precio de algo, preguntas con «¿cuánto…?».',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de una botella de agua fría junto a una etiqueta de precio con signo de interrogación" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#eaf3fa" stroke="#bfd6ea" stroke-width="2"/>'
+             + '<rect x="86" y="34" width="36" height="62" rx="10" fill="#38bdf8" stroke="#134e6f" stroke-width="3"/>'
+             + '<rect x="96" y="20" width="16" height="14" rx="3" fill="#134e6f"/>'
+             + '<rect x="90" y="54" width="28" height="22" rx="3" fill="#ffffff"/>'
+             + '<text x="104" y="69" text-anchor="middle" font-size="11" font-weight="bold" fill="#134e6f" font-family="Arial, sans-serif">H₂O</text>'
+             + '<rect x="166" y="38" width="84" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="3"/>'
+             + '<circle cx="178" cy="60" r="4" fill="#b45309"/>'
+             + '<text x="214" y="66" text-anchor="middle" font-size="22" font-weight="bold" fill="#78350f" font-family="Arial, sans-serif">? €</text>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Hola, ¿cuánto cuesta el agua, por favor?', correcta: true },
+            { id: 'b', texto: 'Perdón, ¿dónde está el autobús?', correcta: false },
+            { id: 'c', texto: 'Buenos días, necesito el centro de salud.', correcta: false }
+          ],
+          explicacion: 'Usas «¿cuánto cuesta…?» para preguntar el precio de un producto antes de pagarlo.',
+          fraseClave: '¿Cuánto cuesta el agua, por favor?',
+          usoClave: 'Sirve para preguntar el precio en una tienda o cafetería.'
+        },
+        {
+          id: 'parada-autobus',
+          etiqueta: 'De camino al instituto',
+          titulo: 'Buscar la parada del autobús',
+          vocabulario: ['el autobús', '¿dónde está…?'],
+          situacion: 'Es tu primera semana en el barrio y quieres coger el autobús para ir al instituto, pero no encuentras la parada. ¿Qué preguntas en la calle?',
+          pista: 'Para saber el lugar de una parada o tienda, empieza con «¿dónde…?».',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de un autobús urbano junto a un marcador de mapa con signo de interrogación" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#eef4f9" stroke="#bfd6ea" stroke-width="2"/>'
+             + '<line x1="26" y1="92" x2="294" y2="92" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>'
+             + '<rect x="52" y="34" width="112" height="52" rx="10" fill="#1d6f96" stroke="#134e6f" stroke-width="3"/>'
+             + '<rect x="62" y="44" width="28" height="18" rx="3" fill="#e0f2fe"/>'
+             + '<rect x="96" y="44" width="28" height="18" rx="3" fill="#e0f2fe"/>'
+             + '<rect x="130" y="44" width="24" height="28" rx="3" fill="#e0f2fe"/>'
+             + '<circle cx="80" cy="88" r="9" fill="#1e293b"/>'
+             + '<circle cx="80" cy="88" r="4" fill="#cbd5e1"/>'
+             + '<circle cx="136" cy="88" r="9" fill="#1e293b"/>'
+             + '<circle cx="136" cy="88" r="4" fill="#cbd5e1"/>'
+             + '<path d="M236 24 C219 24 206 37 206 53 C206 72 236 90 236 90 C236 90 266 72 266 53 C266 37 253 24 236 24 Z" fill="#134e6f"/>'
+             + '<circle cx="236" cy="52" r="14" fill="#ffffff"/>'
+             + '<text x="236" y="59" text-anchor="middle" font-size="20" font-weight="bold" fill="#134e6f" font-family="Arial, sans-serif">?</text>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Disculpa, ¿dónde está la parada del autobús?', correcta: true },
+            { id: 'b', texto: 'Hola, ¿cuánto cuesta la farmacia?', correcta: false },
+            { id: 'c', texto: 'Gracias, el agua está muy fría.', correcta: false }
+          ],
+          explicacion: 'Usas «¿dónde está…?» para preguntar la ubicación exacta de un lugar o de una parada.',
+          fraseClave: '¿Dónde está la parada del autobús?',
+          usoClave: 'Sirve para orientarte y localizar el transporte en la ciudad.'
+        },
+        {
+          id: 'buscar-farmacia',
+          etiqueta: 'Orientarse en el barrio',
+          titulo: 'Encontrar la farmacia',
+          vocabulario: ['la farmacia', 'necesito ayuda'],
+          situacion: 'Un compañero se ha hecho un pequeño corte y necesitáis tiritas. No conocéis esta calle y no veis la farmacia. ¿Qué le dices a una persona del barrio?',
+          pista: 'Primero indica con cortesía que necesitas ayuda y luego pregunta por el lugar con la cruz verde.',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de un cartel verde con cruz de farmacia y un bocadillo de conversación" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>'
+             + '<rect x="74" y="24" width="76" height="72" rx="14" fill="#ffffff" stroke="#15803d" stroke-width="3.5"/>'
+             + '<rect x="103" y="38" width="18" height="44" rx="4" fill="#15803d"/>'
+             + '<rect x="90" y="51" width="44" height="18" rx="4" fill="#15803d"/>'
+             + '<rect x="176" y="32" width="78" height="44" rx="12" fill="#ffffff" stroke="#134e6f" stroke-width="3"/>'
+             + '<path d="M194 76 L186 90 L208 76" fill="#ffffff" stroke="#134e6f" stroke-width="3" stroke-linejoin="round"/>'
+             + '<text x="215" y="60" text-anchor="middle" font-size="18" font-weight="bold" fill="#134e6f" font-family="Arial, sans-serif">SOS ?</text>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Perdón, necesito ayuda. ¿Dónde está la farmacia?', correcta: true },
+            { id: 'b', texto: 'Hola, ¿cuánto cuesta el autobús?', correcta: false },
+            { id: 'c', texto: '¿Dónde está el agua del instituto?', correcta: false }
+          ],
+          explicacion: 'Combinas «necesito ayuda» y «¿dónde está la farmacia?» para pedir orientación con claridad y cortesía.',
+          fraseClave: 'Necesito ayuda. ¿Dónde está la farmacia?',
+          usoClave: 'Sirve para pedir ayuda y encontrar medicamentos o tiritas.'
+        },
+        {
+          id: 'centro-salud',
+          etiqueta: 'Si no te encuentras bien',
+          titulo: 'Llegar al centro de salud',
+          vocabulario: ['el centro de salud', 'necesito ayuda'],
+          situacion: 'Tienes mucha fiebre y te mareas un poco. Quieres que te vea un médico en el centro de salud más cercano. ¿Qué frase es la más útil?',
+          pista: 'Busca la frase que expresa que necesitas ayuda para ir a ver a un médico.',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de un edificio del centro de salud con cruz médica y un termómetro" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#f0f6fc" stroke="#bfd6ea" stroke-width="2"/>'
+             + '<rect x="66" y="26" width="120" height="70" rx="8" fill="#ffffff" stroke="#134e6f" stroke-width="3"/>'
+             + '<rect x="116" y="34" width="20" height="8" rx="2" fill="#b91c1c"/>'
+             + '<rect x="122" y="28" width="8" height="20" rx="2" fill="#b91c1c"/>'
+             + '<rect x="82" y="56" width="22" height="18" rx="3" fill="#dbeafe"/>'
+             + '<rect x="148" y="56" width="22" height="18" rx="3" fill="#dbeafe"/>'
+             + '<rect x="114" y="66" width="24" height="30" rx="3" fill="#134e6f"/>'
+             + '<rect x="226" y="26" width="16" height="52" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>'
+             + '<circle cx="234" cy="82" r="12" fill="#b91c1c"/>'
+             + '<line x1="234" y1="42" x2="234" y2="76" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Por favor, necesito ayuda para ir al centro de salud.', correcta: true },
+            { id: 'b', texto: '¿Cuánto cuesta el centro de salud?', correcta: false },
+            { id: 'c', texto: '¿Dónde está la botella de agua?', correcta: false }
+          ],
+          explicacion: '«Necesito ayuda» expresa urgencia y «el centro de salud» indica claramente que necesitas atención médica.',
+          fraseClave: 'Necesito ayuda para ir al centro de salud.',
+          usoClave: 'Sirve para pedir asistencia cuando tienes fiebre o dolor.'
+        },
+        {
+          id: 'billete-metro',
+          etiqueta: 'En la estación',
+          titulo: 'Comprar un billete de metro',
+          vocabulario: ['el metro', 'el billete', '¿cuánto cuesta?'],
+          situacion: 'Vas a coger el metro para volver a casa y estás en la ventanilla. Quieres saber el precio de un billete sencillo. ¿Qué preguntas?',
+          pista: 'Elige la pregunta que sirve para saber el precio antes de pagar tu viaje.',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de una estación de metro con un tren y un billete de transporte" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#e6f0f8" stroke="#b3cde3" stroke-width="2"/>'
+             + '<rect x="52" y="28" width="96" height="64" rx="12" fill="#134e6f"/>'
+             + '<rect x="64" y="38" width="72" height="24" rx="5" fill="#bae6fd"/>'
+             + '<circle cx="74" cy="76" r="6" fill="#facc15"/>'
+             + '<circle cx="126" cy="76" r="6" fill="#facc15"/>'
+             + '<rect x="180" y="38" width="90" height="44" rx="6" fill="#ffffff" stroke="#1d6f96" stroke-width="3" stroke-dasharray="6 3"/>'
+             + '<text x="225" y="58" text-anchor="middle" font-size="13" font-weight="bold" fill="#134e6f" font-family="Arial, sans-serif">METRO</text>'
+             + '<text x="225" y="73" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6f96" font-family="Arial, sans-serif">? €</text>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Buenos días, ¿cuánto cuesta un billete de metro?', correcta: true },
+            { id: 'b', texto: 'Perdón, ¿dónde está la farmacia?', correcta: false },
+            { id: 'c', texto: 'Necesito ayuda para beber agua.', correcta: false }
+          ],
+          explicacion: 'Preguntas «¿cuánto cuesta un billete de metro?» para saber el precio exacto del viaje en la estación.',
+          fraseClave: '¿Cuánto cuesta un billete de metro?',
+          usoClave: 'Sirve para comprar un billete de transporte subterráneo o tren.'
+        },
+        {
+          id: 'cafeteria-dolor',
+          etiqueta: 'En la cafetería',
+          titulo: 'Pedir agua por dolor de cabeza',
+          vocabulario: ['el agua', 'necesito ayuda', 'por favor'],
+          situacion: 'Estás en una cafetería con un amigo y te empieza a doler mucho la cabeza. Necesitas tomar un vaso de agua para encontrarte mejor. ¿Qué le dices al camarero?',
+          pista: 'Busca la frase amable donde pides agua porque te encuentras mal.',
+          svg: '<svg viewBox="0 0 320 120" role="img" aria-label="Ilustración de un vaso de agua junto a un icono de cruz suave de bienestar" fill="none" xmlns="http://www.w3.org/2000/svg">'
+             + '<rect x="6" y="6" width="308" height="108" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>'
+             + '<polygon points="84,32 132,32 124,90 92,90" fill="#ffffff" stroke="#134e6f" stroke-width="3" stroke-linejoin="round"/>'
+             + '<polygon points="88,52 128,52 123,88 93,88" fill="#38bdf8" opacity="0.8"/>'
+             + '<circle cx="206" cy="60" r="28" fill="#ffffff" stroke="#b45309" stroke-width="3"/>'
+             + '<path d="M206 46 V74 M192 60 H220" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>'
+             + '</svg>',
+          opciones: [
+            { id: 'a', texto: 'Disculpa, me duele la cabeza. ¿Me das un vaso de agua, por favor?', correcta: true },
+            { id: 'b', texto: '¿Dónde está la parada del metro?', correcta: false },
+            { id: 'c', texto: '¿Cuánto cuesta el centro de salud?', correcta: false }
+          ],
+          explicacion: 'Explicar brevemente «me duele la cabeza» y pedir «un vaso de agua, por favor» es muy claro y natural en España.',
+          fraseClave: 'Me duele la cabeza. ¿Me das un vaso de agua, por favor?',
+          usoClave: 'Sirve para pedir ayuda básica cuando tienes malestar en un local.'
+        }
+      ];
+
+      /* ===================================================================
+         ESTADO DE LA APLICACIÓN
+         =================================================================== */
+      const estado = {
+        escenas: [],
+        indiceActual: 0,
+        resultados: [],
+        comprobada: false
+      };
+
+      const el = {
+        pantallas: {
+          inicio: document.getElementById('pantalla-inicio'),
+          escena: document.getElementById('pantalla-escena'),
+          resumen: document.getElementById('pantalla-resumen')
+        },
+        btnEmpezar: document.getElementById('btn-empezar'),
+        contadorEscena: document.getElementById('contador-escena'),
+        numAciertos: document.getElementById('num-aciertos'),
+        numTotal: document.getElementById('num-total'),
+        progresoPista: document.getElementById('progreso-pista'),
+        progresoRelleno: document.getElementById('progreso-relleno'),
+        escenaEtiqueta: document.getElementById('escena-etiqueta'),
+        tituloEscena: document.getElementById('titulo-escena'),
+        ilustracionSlot: document.getElementById('ilustracion-slot'),
+        vocabSlot: document.getElementById('vocab-slot'),
+        textoSituacion: document.getElementById('texto-situacion'),
+        btnAudioSituacion: document.getElementById('btn-audio-situacion'),
+        btnPista: document.getElementById('btn-pista'),
+        pistaCaja: document.getElementById('pista-caja'),
+        listaOpciones: document.getElementById('lista-opciones'),
+        feedbackCaja: document.getElementById('feedback-caja'),
+        feedbackTitulo: document.getElementById('feedback-titulo'),
+        feedbackDetalle: document.getElementById('feedback-detalle'),
+        btnComprobar: document.getElementById('btn-comprobar'),
+        btnSiguiente: document.getElementById('btn-siguiente'),
+        tituloResumen: document.getElementById('titulo-resumen'),
+        marcadorNumero: document.getElementById('marcador-numero'),
+        marcadorTexto: document.getElementById('marcador-texto'),
+        listaAcertadas: document.getElementById('lista-acertadas'),
+        bloqueRefuerzo: document.getElementById('bloque-refuerzo'),
+        listaRepasoExtra: document.getElementById('lista-repaso-extra'),
+        btnCopiarFrases: document.getElementById('btn-copiar-frases'),
+        estadoCopia: document.getElementById('estado-copia'),
+        btnNuevaRonda: document.getElementById('btn-nueva-ronda'),
+        btnVolverInicio: document.getElementById('btn-volver-inicio')
+      };
+
+      let temporizadorCopia = null;
+
+      /* ===================================================================
+         UTILIDADES DE AUDIO, ALEATORIEDAD Y NAVEGACIÓN
+         =================================================================== */
+      function detenerAudio() {
+        if (soportaAudio) {
+          window.speechSynthesis.cancel();
+        }
+      }
+
+      function leerTexto(texto) {
+        if (!soportaAudio || !texto) return;
+        detenerAudio();
+        const enunciado = new window.SpeechSynthesisUtterance(texto);
+        enunciado.lang = 'es-ES';
+        enunciado.rate = 0.92;
+        window.speechSynthesis.speak(enunciado);
+      }
+
+      if (!soportaAudio && el.btnAudioSituacion) {
+        el.btnAudioSituacion.classList.add('oculto');
+      }
+
+      function barajar(array) {
+        const copia = array.slice();
+        for (let i = copia.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copia[i];
+          copia[i] = copia[j];
+          copia[j] = temp;
+        }
+        return copia;
+      }
+
+      function calcularAciertos() {
+        return estado.resultados.filter(function (item) {
+          return item.correcta === true;
+        }).length;
+      }
+
+      function mostrarPantalla(nombre, elementoFoco) {
+        detenerAudio();
+        Object.keys(el.pantallas).forEach(function (clave) {
+          el.pantallas[clave].classList.toggle('activa', clave === nombre);
+        });
+        if (elementoFoco && typeof elementoFoco.focus === 'function') {
+          elementoFoco.focus();
+        }
+      }
+
+      function limpiarFeedback() {
+        el.feedbackCaja.className = 'feedback-caja';
+        el.feedbackCaja.setAttribute('role', 'status');
+        el.feedbackCaja.setAttribute('aria-live', 'polite');
+        el.feedbackTitulo.textContent = '';
+        el.feedbackDetalle.textContent = '';
+      }
+
+      function mostrarFeedback(tipo, titulo, detalle) {
+        const esAviso = tipo === 'aviso';
+        el.feedbackCaja.className = 'feedback-caja visible tipo-' + tipo;
+        el.feedbackCaja.setAttribute('role', esAviso ? 'alert' : 'status');
+        el.feedbackCaja.setAttribute('aria-live', esAviso ? 'assertive' : 'polite');
+        el.feedbackTitulo.textContent = titulo;
+        el.feedbackDetalle.textContent = detalle;
+      }
+
+      /* ===================================================================
+         FLUJO PRINCIPAL DE LA ACTIVIDAD
+         =================================================================== */
+      function iniciarNuevaRonda() {
+        detenerAudio();
+        estado.escenas = barajar(ESCENAS_BASE).map(function (escena) {
+          return Object.assign({}, escena, {
+            opcionesBarajadas: barajar(escena.opciones)
+          });
+        });
+        estado.indiceActual = 0;
+        estado.resultados = [];
+        estado.comprobada = false;
+        el.numAciertos.textContent = '0';
+        el.numTotal.textContent = String(estado.escenas.length);
+        el.progresoPista.setAttribute('aria-valuemax', String(estado.escenas.length));
+        renderizarEscena();
+        mostrarPantalla('escena', el.tituloEscena);
+      }
+
+      function renderizarEscena() {
+        try {
+          detenerAudio();
+          const total = estado.escenas.length;
+          const escena = estado.escenas[estado.indiceActual];
+          estado.comprobada = false;
+
+          const numActual = estado.indiceActual + 1;
+          el.contadorEscena.textContent = 'Escena ' + numActual + ' de ' + total;
+          el.numAciertos.textContent = String(calcularAciertos());
+          el.numTotal.textContent = String(total);
+          el.progresoPista.setAttribute('aria-valuemax', String(total));
+          el.progresoPista.setAttribute('aria-valuenow', String(numActual));
+          el.progresoRelleno.style.width = ((numActual / total) * 100) + '%';
+
+          el.escenaEtiqueta.textContent = 'Escena ' + numActual + ' · ' + escena.etiqueta;
+          el.tituloEscena.textContent = escena.titulo;
+          el.ilustracionSlot.innerHTML = escena.svg;
+          el.textoSituacion.textContent = escena.situacion;
+
+          // Reiniciar pista en cada escena nueva
+          el.pistaCaja.textContent = '';
+          el.pistaCaja.classList.remove('visible');
+          el.btnPista.disabled = false;
+          el.btnPista.setAttribute('aria-expanded', 'false');
+
+          // Vocabulario clave
+          el.vocabSlot.innerHTML = '';
+          const lblVocab = document.createElement('span');
+          lblVocab.className = 'apoyo-vocab-titulo';
+          lblVocab.textContent = 'Palabras clave:';
+          el.vocabSlot.appendChild(lblVocab);
+
+          escena.vocabulario.forEach(function (termino) {
+            const chip = document.createElement('span');
+            chip.className = 'chip-vocab';
+            chip.textContent = termino;
+            el.vocabSlot.appendChild(chip);
+          });
+
+          // Renderizar opciones
+          el.listaOpciones.innerHTML = '';
+          const letras = ['A', 'B', 'C'];
+
+          escena.opcionesBarajadas.forEach(function (op, idx) {
+            const idInput = 'opcion-' + escena.id + '-' + idx;
+
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'respuesta-escena';
+            input.id = idInput;
+            input.value = op.id;
+            input.className = 'opcion-radio';
+
+            input.addEventListener('change', function () {
+              if (!estado.comprobada && el.feedbackCaja.classList.contains('tipo-aviso')) {
+                limpiarFeedback();
+              }
+            });
+
+            const label = document.createElement('label');
+            label.setAttribute('for', idInput);
+            label.className = 'opcion-card';
+            label.dataset.opcionId = op.id;
+
+            const spanLetra = document.createElement('span');
+            spanLetra.className = 'opcion-letra';
+            spanLetra.setAttribute('aria-hidden', 'true');
+            spanLetra.textContent = letras[idx];
+
+            const spanTexto = document.createElement('span');
+            spanTexto.className = 'opcion-texto';
+            spanTexto.textContent = op.texto;
+
+            const spanEstado = document.createElement('span');
+            spanEstado.className = 'opcion-estado';
+
+            label.appendChild(spanLetra);
+            label.appendChild(spanTexto);
+            label.appendChild(spanEstado);
+
+            el.listaOpciones.appendChild(input);
+            el.listaOpciones.appendChild(label);
+          });
+
+          limpiarFeedback();
+          el.btnComprobar.classList.remove('oculto');
+          el.btnSiguiente.classList.add('oculto');
+          el.btnSiguiente.textContent = (estado.indiceActual === total - 1)
+            ? 'Ver repaso exprés →'
+            : 'Siguiente escena →';
+        } catch (err) {
+          console.error('Error al renderizar la escena:', err);
+          mostrarFeedback('aviso', '⚠ Algo no cargó bien', 'Pulsa «Empezar» o recarga la página para continuar.');
+        }
+      }
+
+      function comprobarRespuesta() {
+        if (estado.comprobada) return;
+
+        const seleccionada = document.querySelector('input[name="respuesta-escena"]:checked');
+        if (!seleccionada) {
+          mostrarFeedback(
+            'aviso',
+            '⚠ Elige una opción antes de comprobar.',
+            'Lee las tres frases y toca o marca con el teclado la que mejor encaja en esta situación.'
+          );
+          return;
+        }
+
+        const escena = estado.escenas[estado.indiceActual];
+        const opcionElegida = escena.opcionesBarajadas.find(function (op) {
+          return op.id === seleccionada.value;
+        });
+
+        const esCorrecta = Boolean(opcionElegida && opcionElegida.correcta);
+        estado.comprobada = true;
+
+        estado.resultados.push({
+          escena: escena,
+          correcta: esCorrecta
+        });
+        el.numAciertos.textContent = String(calcularAciertos());
+
+        const inputs = el.listaOpciones.querySelectorAll('input[type="radio"]');
+        inputs.forEach(function (inp) {
+          inp.disabled = true;
+        });
+
+        const tarjetas = el.listaOpciones.querySelectorAll('.opcion-card');
+        tarjetas.forEach(function (card) {
+          card.classList.add('bloqueada');
+          const idCard = card.dataset.opcionId;
+          const infoOp = escena.opcionesBarajadas.find(function (o) { return o.id === idCard; });
+          const badge = card.querySelector('.opcion-estado');
+
+          if (infoOp && infoOp.correcta) {
+            card.classList.add('estado-correcta');
+            badge.textContent = (idCard === seleccionada.value) ? '✓ Tu acierto' : '✓ Recomendada';
+          } else if (idCard === seleccionada.value) {
+            card.classList.add('estado-incorrecta');
+            badge.textContent = '✕ Tu elección';
+          }
+        });
+
+        if (esCorrecta) {
+          mostrarFeedback('ok', '✓ ¡Muy bien! Frase adecuada.', escena.explicacion);
+        } else {
+          mostrarFeedback('error', '✕ No pasa nada, fíjate en la opción recomendada.', escena.explicacion);
+        }
+
+        el.btnComprobar.classList.add('oculto');
+        el.btnSiguiente.classList.remove('oculto');
+        el.btnSiguiente.focus();
+      }
+
+      function avanzarEscena() {
+        detenerAudio();
+        if (estado.indiceActual < estado.escenas.length - 1) {
+          estado.indiceActual += 1;
+          renderizarEscena();
+          el.tituloEscena.focus();
+        } else {
+          renderizarResumen();
+          mostrarPantalla('resumen', el.tituloResumen);
+        }
+      }
+
+      function crearElementoRepaso(registro, esSuave) {
+        const li = document.createElement('li');
+        li.className = esSuave ? 'item-repaso repaso-suave' : 'item-repaso';
+
+        const contenido = document.createElement('div');
+        contenido.className = 'item-repaso-contenido';
+
+        const frase = document.createElement('span');
+        frase.className = 'item-repaso-frase';
+        frase.textContent = (esSuave ? '→ ' : '✓ ') + registro.escena.fraseClave;
+
+        const uso = document.createElement('span');
+        uso.className = 'item-repaso-uso';
+        uso.textContent = registro.escena.usoClave;
+
+        contenido.appendChild(frase);
+        contenido.appendChild(uso);
+        li.appendChild(contenido);
+
+        if (soportaAudio) {
+          const btnAudio = document.createElement('button');
+          btnAudio.type = 'button';
+          btnAudio.className = 'btn-audio btn-audio-sm';
+          btnAudio.setAttribute('aria-label', 'Escuchar la frase: ' + registro.escena.fraseClave);
+          btnAudio.innerHTML = '<span aria-hidden="true">🔊</span> Escuchar';
+          btnAudio.addEventListener('click', function () {
+            leerTexto(registro.escena.fraseClave);
+          });
+          li.appendChild(btnAudio);
+        }
+
+        return li;
+      }
+
+      function renderizarResumen() {
+        const total = estado.escenas.length;
+        const aciertos = calcularAciertos();
+
+        el.marcadorNumero.textContent = aciertos + ' / ' + total;
+        if (aciertos === total) {
+          el.marcadorTexto.textContent = '¡Excelente trabajo! Ya dominas estas ' + total + ' situaciones básicas en la ciudad.';
+        } else if (aciertos >= Math.ceil(total / 2)) {
+          el.marcadorTexto.textContent = '¡Buen avance! Repasa las frases clave de abajo y prueba otra ronda cuando quieras.';
+        } else {
+          el.marcadorTexto.textContent = '¡Buen primer intento! Cada ronda ayuda a recordar mejor estas frases útiles.';
+        }
+
+        const acertadas = estado.resultados.filter(function (r) { return r.correcta; });
+        const paraRepasar = estado.resultados.filter(function (r) { return !r.correcta; });
+
+        el.listaAcertadas.innerHTML = '';
+        if (acertadas.length === 0) {
+          const vacio = document.createElement('li');
+          vacio.className = 'item-repaso repaso-suave';
+          vacio.textContent = 'En esta ronda todavía no has sumado aciertos, pero tienes las frases listas justo debajo para practicar.';
+          el.listaAcertadas.appendChild(vacio);
+        } else {
+          acertadas.forEach(function (registro) {
+            el.listaAcertadas.appendChild(crearElementoRepaso(registro, false));
+          });
+        }
+
+        el.listaRepasoExtra.innerHTML = '';
+        if (paraRepasar.length > 0) {
+          el.bloqueRefuerzo.classList.remove('oculto');
+          paraRepasar.forEach(function (registro) {
+            el.listaRepasoExtra.appendChild(crearElementoRepaso(registro, true));
+          });
+        } else {
+          el.bloqueRefuerzo.classList.add('oculto');
+        }
+
+        if (el.estadoCopia) {
+          el.estadoCopia.textContent = '';
+          el.estadoCopia.classList.remove('es-error');
+        }
+      }
+
+      function mostrarEstadoCopia(mensaje, esError) {
+        if (!el.estadoCopia) return;
+        if (temporizadorCopia) {
+          clearTimeout(temporizadorCopia);
+        }
+        el.estadoCopia.textContent = mensaje;
+        el.estadoCopia.classList.toggle('es-error', Boolean(esError));
+        temporizadorCopia = setTimeout(function () {
+          el.estadoCopia.textContent = '';
+          el.estadoCopia.classList.remove('es-error');
+        }, 3000);
+      }
+
+      function copiarFrasesClave() {
+        const total = estado.escenas.length;
+        const aciertos = calcularAciertos();
+        const lineas = [
+          'Misión Ciudad: Salud y Transporte (ELE A1)',
+          'Puntuación: ' + aciertos + ' / ' + total,
+          '',
+          'Frases clave de esta ronda:'
+        ];
+
+        estado.resultados.forEach(function (registro, idx) {
+          const marca = registro.correcta ? '✓' : '→';
+          lineas.push((idx + 1) + '. ' + marca + ' ' + registro.escena.fraseClave + ' — ' + registro.escena.usoClave);
+        });
+
+        const textoResumen = lineas.join('\n');
+
+        function respaldoCopiar() {
+          try {
+            const area = document.createElement('textarea');
+            area.value = textoResumen;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            if (ok) {
+              mostrarEstadoCopia('✓ Frases copiadas', false);
+            } else {
+              mostrarEstadoCopia('No se pudo copiar automáticamente.', true);
+            }
+          } catch (err) {
+            mostrarEstadoCopia('No se pudo copiar automáticamente.', true);
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(textoResumen)
+            .then(function () {
+              mostrarEstadoCopia('✓ Frases copiadas', false);
+            })
+            .catch(respaldoCopiar);
+        } else {
+          respaldoCopiar();
+        }
+      }
+
+      /* ===================================================================
+         ENLACE DE EVENTOS (ratón, toque, audio, pista y teclado)
+         =================================================================== */
+      el.btnEmpezar.addEventListener('click', iniciarNuevaRonda);
+      el.btnComprobar.addEventListener('click', comprobarRespuesta);
+      el.btnSiguiente.addEventListener('click', avanzarEscena);
+      if (el.btnCopiarFrases) {
+        el.btnCopiarFrases.addEventListener('click', copiarFrasesClave);
+      }
+      el.btnNuevaRonda.addEventListener('click', iniciarNuevaRonda);
+      el.btnVolverInicio.addEventListener('click', function () {
+        mostrarPantalla('inicio', document.getElementById('titulo-inicio'));
+      });
+
+      if (el.btnAudioSituacion) {
+        el.btnAudioSituacion.addEventListener('click', function () {
+          const escenaActual = estado.escenas[estado.indiceActual];
+          if (escenaActual) {
+            leerTexto(escenaActual.situacion);
+          }
+        });
+      }
+
+      if (el.btnPista) {
+        el.btnPista.addEventListener('click', function () {
+          const escenaActual = estado.escenas[estado.indiceActual];
+          if (escenaActual && escenaActual.pista) {
+            el.pistaCaja.textContent = escenaActual.pista;
+            el.pistaCaja.classList.add('visible');
+            el.btnPista.disabled = true;
+            el.btnPista.setAttribute('aria-expanded', 'true');
+          }
+        });
+      }
+
+      /* Atajos de teclado rápidos en la Pantalla 2 (1, 2, 3 y Enter) */
+      document.addEventListener('keydown', function (event) {
+        if (!el.pantallas.escena.classList.contains('activa')) return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+
+        if (event.key === '1' || event.key === '2' || event.key === '3') {
+          if (estado.comprobada) return;
+          const indice = Number(event.key) - 1;
+          const radios = el.listaOpciones.querySelectorAll('input[type="radio"]');
+          if (radios[indice] && !radios[indice].disabled) {
+            radios[indice].checked = true;
+            radios[indice].dispatchEvent(new Event('change'));
+            radios[indice].focus();
+          }
+          return;
+        }
+
+        if (event.key === 'Enter') {
+          const elementoActivo = document.activeElement;
+          const etiqueta = elementoActivo ? elementoActivo.tagName : '';
+          if (etiqueta === 'BUTTON' || etiqueta === 'A') return;
+
+          event.preventDefault();
+          if (!estado.comprobada) {
+            comprobarRespuesta();
+          } else {
+            avanzarEscena();
+          }
+        }
+      });
+
+      window.addEventListener('beforeunload', detenerAudio);
+    })();
+  </script>
+</body>
+</html>
